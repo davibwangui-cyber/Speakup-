@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>David's English Lab</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #080810; color: #e0e0e0; font-family: 'Georgia', serif; min-height: 100vh; }
+  .header { background: #080810; border-bottom: 1px solid #1a1a2e; padding: 18px 20px; position: sticky; top: 0; z-index: 100; }
+  .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .logo { font-size: 20px; font-weight: bold; color: #fff; font-family: 'Courier New', monospace; }
+  .logo span { color: #c9a84c; }
+  .stats { display: flex; gap: 16px; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 18px; font-weight: bold; color: #c9a84c; font-family: 'Courier New', monospace; }
+  .stat-label { font-size: 9px; color: #555; letter-spacing: 1px; text-transform: uppercase; }
+  .tabs { display: flex; gap: 6px; }
+  .tab { padding: 6px 14px; border-radius: 4px; border: 1px solid #222; background: transparent; color: #555; font-size: 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-family: 'Courier New', monospace; }
+  .tab.active { border-color: #c9a84c; background: #c9a84c15; color: #c9a84c; }
+  .container { padding: 20px; max-width: 600px; margin: 0 auto; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .mode-card { background: #0f0f1a; border: 1px solid #1a1a2e; border-radius: 10px; padding: 16px; cursor: pointer; text-align: center; transition: all 0.2s; }
+  .mode-card.selected { border-color: #c9a84c; background: #c9a84c10; }
+  .mode-icon { font-size: 24px; margin-bottom: 8px; }
+  .mode-title { font-size: 13px; color: #ccc; font-family: 'Courier New', monospace; font-weight: bold; }
+  .mode-desc { font-size: 11px; color: #555; margin-top: 4px; line-height: 1.4; }
+  .next-btn { width: 100%; padding: 14px; background: #c9a84c; color: #000; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; letter-spacing: 1px; font-family: 'Courier New', monospace; margin-bottom: 20px; }
+  .next-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .lesson-card { background: #0f0f1a; border: 1px solid #1a1a2e; border-radius: 12px; padding: 22px; margin-bottom: 16px; }
+  .lesson-badge { display: inline-block; background: #c9a84c15; color: #c9a84c; padding: 3px 12px; border-radius: 3px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; font-family: 'Courier New', monospace; margin-bottom: 14px; }
+  .lesson-num { float: right; font-size: 11px; color: #444; font-family: 'Courier New', monospace; }
+  .situation { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-family: 'Courier New', monospace; }
+  .main-task { font-size: 15px; color: #ddd; line-height: 1.7; margin-bottom: 16px; }
+  .example-section { background: #080810; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .example-label { font-size: 10px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-family: 'Courier New', monospace; }
+  .example-text { font-size: 13px; color: #888; line-height: 1.6; font-style: italic; }
+  .word-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { background: #1a1a2e; border: 1px solid #2a2a4e; color: #a0a0d0; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-family: 'Courier New', monospace; }
+  textarea { width: 100%; min-height: 100px; background: #0f0f1a; border: 1px solid #1a1a2e; border-radius: 8px; padding: 14px; color: #e0e0e0; font-size: 15px; line-height: 1.6; resize: vertical; outline: none; font-family: 'Georgia', serif; margin-bottom: 12px; }
+  textarea:focus { border-color: #c9a84c55; }
+  .submit-btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; letter-spacing: 1px; font-family: 'Courier New', monospace; margin-bottom: 16px; }
+  .submit-btn.ready { background: #c9a84c; color: #000; }
+  .submit-btn.disabled { background: #1a1a2e; color: #444; cursor: not-allowed; }
+  .submit-btn.next { background: #1a2e1a; color: #4aaa4a; border: 1px solid #4aaa4a44; }
+  .feedback-card { background: #0f0f1a; border: 1px solid #c9a84c33; border-radius: 12px; padding: 20px; display: none; margin-bottom: 16px; }
+  .feedback-header { font-size: 10px; color: #c9a84c; letter-spacing: 2px; text-transform: uppercase; font-family: 'Courier New', monospace; margin-bottom: 14px; }
+  .feedback-content { font-size: 14px; line-height: 1.8; color: #bbb; white-space: pre-wrap; }
+  .phrase-card { background: #0f0f1a; border: 1px solid #1a1a2e; border-radius: 8px; padding: 16px; margin-bottom: 10px; }
+  .phrase-situation { font-size: 10px; color: #555; text-transform: uppercase; letter-spacing: 1px; font-family: 'Courier New', monospace; margin-bottom: 10px; }
+  .phrase-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+  .phrase-basic { font-size: 12px; color: #555; text-decoration: line-through; flex: 1; }
+  .phrase-arrow { color: #333; font-size: 12px; flex-shrink: 0; }
+  .phrase-pro { font-size: 13px; color: #c9a84c; flex: 1.5; }
+  .pron-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .pron-card { background: #0f0f1a; border: 1px solid #1a1a2e; border-radius: 8px; padding: 14px; }
+  .pron-word { font-size: 14px; color: #ddd; font-weight: bold; margin-bottom: 4px; }
+  .pron-guide { font-size: 12px; color: #c9a84c; font-family: 'Courier New', monospace; margin-bottom: 6px; }
+  .pron-tip { font-size: 11px; color: #555; line-height: 1.4; }
+  .tips-title { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; font-family: 'Courier New', monospace; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #1a1a2e; color: #c9a84c; }
+  #tips-tab, #practice-tab { display: none; }
+  .no-internet-note { background: #1a1a0a; border: 1px solid #c9a84c33; border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 12px; color: #888; text-align: center; font-family: 'Courier New', monospace; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div class="logo">English <span>Lab</span></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="streak">0</div><div class="stat-label">Streak 🔥</div></div>
+      <div class="stat"><div class="stat-num" id="avg-score">—</div><div class="stat-label">Score</div></div>
+      <div class="stat"><div class="stat-num" id="total-done">0</div><div class="stat-label">Done</div></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('home')">Practice</button>
+    <button class="tab" onclick="showTab('tips')">Phrases</button>
+    <button class="tab" onclick="showTab('practice')">Pronunciation</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- HOME TAB -->
+  <div id="home-tab">
+    <div class="mode-grid">
+      <div class="mode-card selected" onclick="selectMode(this,'conversation')">
+        <div class="mode-icon">💬</div>
+        <div class="mode-title">Conversation</div>
+        <div class="mode-desc">Daily talks, real situations</div>
+      </div>
+      <div class="mode-card" onclick="selectMode(this,'professional')">
+        <div class="mode-icon">💼</div>
+        <div class="mode-title">Professional</div>
+        <div class="mode-desc">Business, clients, emails</div>
+      </div>
+      <div class="mode-card" onclick="selectMode(this,'vocabulary')">
+        <div class="mode-icon">📖</div>
+        <div class="mode-title">Vocabulary</div>
+        <div class="mode-desc">Better words, stronger voice</div>
+      </div>
+      <div class="mode-card" onclick="selectMode(this,'grammar')">
+        <div class="mode-icon">✏️</div>
+        <div class="mode-title">Grammar</div>
+        <div class="mode-desc">Correct sentences, clear speech</div>
+      </div>
+    </div>
+
+    <button class="next-btn" onclick="loadLesson()">NEXT LESSON ✦</button>
+
+    <div class="lesson-card" id="lesson-card">
+      <div>
+        <span class="lesson-badge" id="lesson-badge">Conversation</span>
+        <span class="lesson-num" id="lesson-num">1/15</span>
+      </div>
+      <div style="margin-top:12px;" class="situation" id="lesson-situation"></div>
+      <div class="main-task" id="lesson-task"></div>
+      <div class="example-section">
+        <div class="example-label">Example to learn from</div>
+        <div class="example-text" id="lesson-example"></div>
+      </div>
+      <div class="example-label" style="margin-bottom:8px;">Power words to use:</div>
+      <div class="word-chips" id="word-chips"></div>
+    </div>
+
+    <div id="answer-section" style="display:none;">
+      <div class="no-internet-note">💡 AI feedback needs internet connection. Works on WiFi or mobile data.</div>
+      <textarea id="answer" placeholder="Write your response here..."></textarea>
+      <button class="submit-btn disabled" id="submit-btn" onclick="checkSubmit()">CHECK MY ENGLISH →</button>
+    </div>
+
+    <div class="feedback-card" id="feedback-card">
+      <div class="feedback-header">⚡ AI Feedback</div>
+      <div class="feedback-content" id="feedback-text"></div>
+    </div>
+  </div>
+
+  <!-- PHRASES TAB -->
+  <div id="tips-tab">
+    <div class="tips-title">Professional Phrases 💼</div>
+    <div class="phrase-card">
+      <div class="phrase-situation">Starting a conversation</div>
+      <div class="phrase-row"><span class="phrase-basic">I want to talk to you</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'd like to discuss something with you</span></div>
+      <div class="phrase-row"><span class="phrase-basic">Can we talk?</span><span class="phrase-arrow">→</span><span class="phrase-pro">Do you have a moment to connect?</span></div>
+      <div class="phrase-row"><span class="phrase-basic">Hey</span><span class="phrase-arrow">→</span><span class="phrase-pro">Good morning, I hope you're doing well</span></div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-situation">Presenting your work</div>
+      <div class="phrase-row"><span class="phrase-basic">I made a bot</span><span class="phrase-arrow">→</span><span class="phrase-pro">I've developed an automated trading system</span></div>
+      <div class="phrase-row"><span class="phrase-basic">It works good</span><span class="phrase-arrow">→</span><span class="phrase-pro">It has demonstrated consistent performance</span></div>
+      <div class="phrase-row"><span class="phrase-basic">I built this myself</span><span class="phrase-arrow">→</span><span class="phrase-pro">This was independently developed through self-directed learning</span></div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-situation">Asking for something</div>
+      <div class="phrase-row"><span class="phrase-basic">Give me a chance</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'd appreciate the opportunity to demonstrate</span></div>
+      <div class="phrase-row"><span class="phrase-basic">I need money</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'm seeking investment to scale my system</span></div>
+      <div class="phrase-row"><span class="phrase-basic">Can you help me?</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'd value your guidance on this matter</span></div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-situation">Talking about yourself</div>
+      <div class="phrase-row"><span class="phrase-basic">I am learning</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'm continuously developing my expertise</span></div>
+      <div class="phrase-row"><span class="phrase-basic">I don't have a degree</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'm self-taught with 2+ years of practical experience</span></div>
+      <div class="phrase-row"><span class="phrase-basic">I am from Kenya</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'm based in Nairobi, Kenya, working in AI and Forex</span></div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-situation">Everyday casual talk</div>
+      <div class="phrase-row"><span class="phrase-basic">What are you doing?</span><span class="phrase-arrow">→</span><span class="phrase-pro">What have you been up to lately?</span></div>
+      <div class="phrase-row"><span class="phrase-basic">I am fine</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'm doing well, thank you for asking</span></div>
+      <div class="phrase-row"><span class="phrase-basic">See you</span><span class="phrase-arrow">→</span><span class="phrase-pro">It was great connecting — let's keep in touch</span></div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-situation">Handling problems</div>
+      <div class="phrase-row"><span class="phrase-basic">That's wrong</span><span class="phrase-arrow">→</span><span class="phrase-pro">I see it differently — here's my perspective</span></div>
+      <div class="phrase-row"><span class="phrase-basic">I made a mistake</span><span class="phrase-arrow">→</span><span class="phrase-pro">I take full responsibility and here's my plan to resolve it</span></div>
+      <div class="phrase-row"><span class="phrase-basic">I don't know</span><span class="phrase-arrow">→</span><span class="phrase-pro">That's a great question — let me look into it and get back to you</span></div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-situation">Expressing opinions</div>
+      <div class="phrase-row"><span class="phrase-basic">I think</span><span class="phrase-arrow">→</span><span class="phrase-pro">In my assessment / From my perspective</span></div>
+      <div class="phrase-row"><span class="phrase-basic">I agree</span><span class="phrase-arrow">→</span><span class="phrase-pro">I'm fully aligned with that view</span></div>
+      <div class="phrase-row"><span class="phrase-basic">That's a good idea</span><span class="phrase-arrow">→</span><span class="phrase-pro">That's a compelling approach worth exploring</span></div>
+    </div>
+  </div>
+
+  <!-- PRONUNCIATION TAB -->
+  <div id="practice-tab">
+    <div class="tips-title">Business Words — How to Say Them</div>
+    <div class="pron-grid">
+      <div class="pron-card"><div class="pron-word">Entrepreneur</div><div class="pron-guide">on-truh-pruh-NUR</div><div class="pron-tip">Stress the last syllable. P is silent.</div></div>
+      <div class="pron-card"><div class="pron-word">Consistency</div><div class="pron-guide">kun-SIS-ten-see</div><div class="pron-tip">Stress the second syllable.</div></div>
+      <div class="pron-card"><div class="pron-word">Discipline</div><div class="pron-guide">DIS-uh-plin</div><div class="pron-tip">3 syllables. Final 'e' is silent.</div></div>
+      <div class="pron-card"><div class="pron-word">Psychological</div><div class="pron-guide">sy-kuh-LOJ-ih-kul</div><div class="pron-tip">The 'P' is completely silent.</div></div>
+      <div class="pron-card"><div class="pron-word">Investment</div><div class="pron-guide">in-VEST-ment</div><div class="pron-tip">Stress the middle syllable.</div></div>
+      <div class="pron-card"><div class="pron-word">Automated</div><div class="pron-guide">AW-toh-may-ted</div><div class="pron-tip">Stress the first syllable.</div></div>
+      <div class="pron-card"><div class="pron-word">Portfolio</div><div class="pron-guide">port-FOH-lee-oh</div><div class="pron-tip">Stress the second syllable.</div></div>
+      <div class="pron-card"><div class="pron-word">Opportunity</div><div class="pron-guide">op-er-TYOO-ni-tee</div><div class="pron-tip">Stress the third syllable.</div></div>
+      <div class="pron-card"><div class="pron-word">Proficient</div><div class="pron-guide">proh-FISH-ent</div><div class="pron-tip">Better word than 'good at'.</div></div>
+      <div class="pron-card"><div class="pron-word">Algorithm</div><div class="pron-guide">AL-goh-rith-um</div><div class="pron-tip">Core AI and trading word.</div></div>
+      <div class="pron-card"><div class="pron-word">Negotiate</div><div class="pron-guide">neh-GOH-shee-ayt</div><div class="pron-tip">Business essential.</div></div>
+      <div class="pron-card"><div class="pron-word">Leverage</div><div class="pron-guide">LEV-er-ij</div><div class="pron-tip">Key Forex term.</div></div>
+      <div class="pron-card"><div class="pron-word">Acquire</div><div class="pron-guide">uh-KWY-er</div><div class="pron-tip">Better word than 'get'.</div></div>
+      <div class="pron-card"><div class="pron-word">Substantial</div><div class="pron-guide">sub-STAN-shul</div><div class="pron-tip">Better word than 'big'.</div></div>
+      <div class="pron-card"><div class="pron-word">Exceptional</div><div class="pron-guide">ek-SEP-shun-ul</div><div class="pron-tip">Better word than 'very good'.</div></div>
+      <div class="pron-card"><div class="pron-word">Persistence</div><div class="pron-guide">per-SIS-tense</div><div class="pron-tip">Stress the middle syllable.</div></div>
+    </div>
+    <div class="tips-title">Daily Speaking Rules</div>
+    <div class="phrase-card">
+      <div style="font-size:13px;color:#888;line-height:2.2;">
+        ✦ &nbsp;Speak slowly — confidence sounds slow, not fast<br>
+        ✦ &nbsp;Pause before answering — shows thinking, not struggling<br>
+        ✦ &nbsp;Say "I'd like to" instead of "I want to"<br>
+        ✦ &nbsp;Replace "very good" with "excellent" or "outstanding"<br>
+        ✦ &nbsp;Read out loud 10 minutes daily — trains your mouth<br>
+        ✦ &nbsp;End sentences clearly — don't trail off<br>
+        ✦ &nbsp;Never say "I is" — always "I am"<br>
+        ✦ &nbsp;Use "however" instead of "but" in professional talk
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const lessons = {
+  conversation: [
+    { situation: "Meeting someone new", task: "You meet someone at a market in Murang'a. Introduce yourself naturally and ask them what they do for work. Write what you would say.", example: "Hi, I'm David. It's nice to meet you. I'm into technology and trading — what do you do?", words: ["pleasure", "occupation", "background", "acquainted", "likewise"] },
+    { situation: "Asking for directions", task: "You are in Nairobi CBD looking for a computer shop on Luthuli Avenue. Write what you would say to a stranger to ask for help.", example: "Excuse me, I'm sorry to bother you. Could you point me toward Luthuli Avenue? I'm looking for a computer shop.", words: ["excuse", "directions", "approximately", "appreciate", "nearest"] },
+    { situation: "Talking about your day", task: "Someone asks you 'How was your day?' Write a natural 3-4 sentence response about a productive day of learning and working on your bot.", example: "It was quite productive actually. I spent the morning studying Python and made good progress on a project I've been building. I'm working on an automated trading system — it's challenging but very rewarding.", words: ["productive", "progress", "rewarding", "challenging", "accomplished"] },
+    { situation: "Declining politely", task: "A friend invites you to go out but you need to study and work on your trading bot. Write a polite way to decline without hurting their feelings.", example: "I really appreciate the invitation, but I have some important work I need to finish today. Can we plan something for the weekend instead?", words: ["appreciate", "unfortunately", "commitment", "reschedule", "alternative"] },
+    { situation: "Expressing gratitude", task: "Someone helped you understand a difficult concept about trading. Write a genuine thank you message to them.", example: "I genuinely appreciate you taking the time to explain that. Your guidance made a real difference — I feel much more confident about it now.", words: ["genuinely", "invaluable", "grateful", "guidance", "clarified"] },
+    { situation: "Talking about goals", task: "Someone asks you where you see yourself in 2 years. Write a confident, clear answer about your vision for your future.", example: "In two years I plan to be running a fully automated trading system generating consistent monthly income. I'm also building skills in AI development that I intend to offer as freelance services internationally.", words: ["intend", "consistent", "generating", "automated", "internationally"] },
+    { situation: "Handling a disagreement", task: "Your friend says trading bots don't work and are a waste of time. Write a calm, professional response defending your work without getting angry.", example: "I understand your concern, and I respect your perspective. However, algorithmic trading is actually a well-established field used by major financial institutions. I've done extensive research and I'm confident in my approach.", words: ["perspective", "established", "extensive", "respectfully", "evidence"] },
+    { situation: "Making a phone call", task: "You need to call the Mkopa office to ask about laptop payment plans. Write what you would say when they pick up.", example: "Good afternoon. My name is David Mwangi and I'm calling to inquire about your laptop payment plans. Could you please provide me with the available options and deposit requirements?", words: ["inquire", "available", "requirements", "convenient", "assistance"] }
+  ],
+  professional: [
+    { situation: "Introducing yourself to a client", task: "A potential Fiverr client asks you to introduce yourself and explain what you do. Write a professional 3-4 sentence introduction.", example: "My name is David Mwangi, an AI developer and prompt engineer based in Kenya. I specialize in building automated systems and creating effective AI workflows for businesses. I have 2.5 years of practical experience in Forex trading systems and Python development.", words: ["specialize", "expertise", "practical", "automated", "proficient"] },
+    { situation: "Responding to a client inquiry", task: "A client messages: 'Can you build me a chatbot for my business?' Write a professional response showing interest and asking the right questions.", example: "Thank you for reaching out. I'd be happy to help you build a customized chatbot. To provide you with an accurate proposal, could you share more details about your business, the chatbot's purpose, and any specific features you have in mind?", words: ["customized", "proposal", "specifications", "requirements", "deliverables"] },
+    { situation: "Explaining your trading bot", task: "Explain your automated trading bot to someone who knows nothing about trading or coding. Keep it simple, clear and impressive.", example: "I've built a system that monitors the Forex market 24 hours a day, identifies high-probability trading opportunities based on proven price patterns, and executes trades automatically — all while sending me real-time email notifications.", words: ["automated", "monitors", "identifies", "executes", "real-time"] },
+    { situation: "Negotiating your price", task: "A client says your price of $20 is too high and offers $10. Write a professional response that holds your value without losing the client.", example: "I appreciate your feedback on pricing. The $20 rate reflects the quality and time invested in delivering professional results. However, I'm open to discussing a package that works within your budget while still meeting your needs.", words: ["reflects", "invested", "professional", "flexible", "package"] },
+    { situation: "Following up with a client", task: "You delivered work to a client 3 days ago and haven't heard back. Write a professional follow-up message.", example: "I hope this message finds you well. I'm following up on the project I delivered on Monday. I'd love to hear your feedback and ensure everything meets your expectations. Please don't hesitate to reach out if you need any revisions.", words: ["following up", "feedback", "expectations", "revisions", "satisfaction"] },
+    { situation: "Applying to a prop firm", task: "Write a short professional message to Goat Funded Trader explaining why you should be given a funded trading account.", example: "I am a disciplined Forex trader with 2.5 years of consistent experience trading GBP/USD and USD/CAD. I have developed a rule-based trading strategy with a strong track record of risk management. I am confident in my ability to meet your challenge requirements and manage a funded account responsibly.", words: ["disciplined", "consistent", "rule-based", "track record", "responsibly"] },
+    { situation: "Writing a professional bio", task: "Write a 3-sentence professional bio about yourself for your Fiverr profile that makes you sound impressive and trustworthy.", example: "David Mwangi is a self-taught AI developer and Forex trading systems specialist based in Kenya. With 2.5 years of hands-on trading experience and expertise in Python automation, David helps businesses harness the power of AI to save time and increase efficiency. He is passionate about building intelligent systems that work smarter, not harder.", words: ["specialist", "hands-on", "harness", "passionate", "efficiency"] }
+  ],
+  vocabulary: [
+    { situation: "Upgrade basic words", task: "Rewrite this sentence using more powerful vocabulary: 'I work hard every day to get better at what I do and make more money.'", example: "I consistently dedicate myself to enhancing my expertise and maximizing my financial potential.", words: ["consistently", "dedicate", "enhancing", "expertise", "maximizing"] },
+    { situation: "Power words for trading", task: "Use each of these words correctly in their own sentence: Volatile, Strategic, Execute, Consistent, Disciplined.", example: "The market was extremely volatile during the news event. I take a strategic approach to every trade setup. My bot executes trades automatically based on clear rules.", words: ["volatile", "strategic", "execute", "consistent", "disciplined"] },
+    { situation: "Words that show confidence", task: "Rewrite this sentence to sound more confident: 'I think maybe I can probably help you with your business.'", example: "I am confident I can deliver exactly what your business needs.", words: ["confident", "deliver", "committed", "capable", "guarantee"] },
+    { situation: "Describing yourself powerfully", task: "Write 3 sentences describing yourself using none of these basic words: good, nice, hard-working, smart, fast.", example: "I am a dedicated and resourceful individual with a proven ability to acquire complex skills independently. I approach challenges with analytical precision and unwavering persistence. My results demonstrate consistent growth and disciplined execution.", words: ["resourceful", "analytical", "precision", "persistence", "unwavering"] },
+    { situation: "Business vocabulary", task: "Use these 5 business words in one paragraph about your trading bot project: Revenue, Scalable, Efficient, Automated, Profitable.", example: "My automated trading system is designed to be both efficient and scalable — capable of generating consistent revenue across multiple markets. The goal is to build a profitable system that grows without requiring constant manual intervention.", words: ["revenue", "scalable", "efficient", "automated", "profitable"] },
+    { situation: "Replacing weak phrases", task: "Replace each weak phrase with a stronger one and use it in a sentence: 'very big' / 'a lot of' / 'kind of good' / 'really bad' / 'sort of difficult'.", example: "substantial / considerable / commendable / poor/inadequate / challenging. Example: The project presented considerable challenges but yielded commendable results.", words: ["substantial", "considerable", "commendable", "inadequate", "challenging"] }
+  ],
+  grammar: [
+    { situation: "Tense correction", task: "Fix all the grammar mistakes in this sentence and explain what you changed: 'Yesterday I have went to town and buyed a new charger and I am very happy about it.'", example: "Yesterday I went to town and bought a new charger, and I was very happy about it. Changes: 'have went' → 'went' (simple past, not present perfect); 'buyed' → 'bought' (irregular past tense); 'am' → 'was' (past tense to match 'yesterday').", words: ["simple past", "irregular", "tense", "consistent", "corrected"] },
+    { situation: "Subject-verb agreement", task: "Choose the correct word and write the full sentence: 'The prices (is/are) going up.' / 'He (don't/doesn't) trade on Mondays.' / 'They (was/were) watching the market.'", example: "The prices ARE going up. He DOESN'T trade on Mondays. They WERE watching the market. Rule: singular subject = singular verb; plural subject = plural verb.", words: ["singular", "plural", "agreement", "subject", "verb"] },
+    { situation: "Articles practice", task: "Fill in the correct article (a, an, the, or nothing) and write the full sentences: '___ trading bot I built works well.' / 'I am ___ AI developer.' / 'She gave me ___ useful advice.'", example: "THE trading bot I built works well. (specific bot) / I am AN AI developer. (AN before vowel sound) / She gave me useful advice. (no article with uncountable nouns like 'advice').", words: ["definite", "indefinite", "uncountable", "specific", "article"] },
+    { situation: "Prepositions", task: "Complete these sentences with the correct preposition (in, on, at, for, to, with): 'I am interested ___ trading.' / 'I arrived ___ Nairobi.' / 'I have been working ___ this project ___ two months.'", example: "I am interested IN trading. / I arrived IN Nairobi. / I have been working ON this project FOR two months. Prepositions must be memorized — they don't always follow logical rules.", words: ["preposition", "location", "time", "interest", "duration"] },
+    { situation: "Sentence structure", task: "Join these two short sentences into one well-structured sentence using a connector word: 'I don't have a laptop. I still build my trading bot on my phone.'", example: "Although I don't have a laptop, I still build my trading bot on my phone — demonstrating that limitations don't define what is achievable.", words: ["although", "despite", "nevertheless", "however", "regardless"] },
+    { situation: "Common Kenyan English mistakes", task: "Find and fix the mistakes in these common Kenyan English sentences: 'I will call you back after' / 'He is knowing the answer' / 'We discussed about the plan'", example: "'I will call you back later/soon' (not 'after' without a time reference) / 'He knows the answer' (stative verbs like 'know' don't use -ing) / 'We discussed the plan' (no 'about' after 'discuss').", words: ["stative", "correct", "preposition", "structure", "natural"] }
+  ]
+};
+
+let selectedMode = 'conversation';
+let currentIndex = { conversation: 0, professional: 0, vocabulary: 0, grammar: 0 };
+let submitted = false;
+let streak = 0, scores = [], totalDone = 0;
+let currentLesson = null;
+
+function selectMode(el, mode) {
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMode = mode;
+}
+
+function loadLesson() {
+  const list = lessons[selectedMode];
+  const idx = currentIndex[selectedMode] % list.length;
+  currentLesson = list[idx];
+  currentIndex[selectedMode]++;
+
+  document.getElementById('lesson-badge').textContent = selectedMode.charAt(0).toUpperCase() + selectedMode.slice(1);
+  document.getElementById('lesson-num').textContent = idx + 1 + '/' + list.length;
+  document.getElementById('lesson-situation').textContent = currentLesson.situation;
+  document.getElementById('lesson-task').textContent = currentLesson.task;
+  document.getElementById('lesson-example').textContent = currentLesson.example;
+
+  const chips = document.getElementById('word-chips');
+  chips.innerHTML = '';
+  currentLesson.words.forEach(w => {
+    const c = document.createElement('span');
+    c.className = 'chip'; c.textContent = w;
+    chips.appendChild(c);
+  });
+
+  document.getElementById('answer-section').style.display = 'block';
+  document.getElementById('answer').value = '';
+  document.getElementById('answer').disabled = false;
+  document.getElementById('feedback-card').style.display = 'none';
+  const sb = document.getElementById('submit-btn');
+  sb.className = 'submit-btn disabled';
+  sb.textContent = 'CHECK MY ENGLISH →';
+  sb.onclick = checkSubmit;
+  submitted = false;
+}
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'answer' && !submitted) {
+    document.getElementById('submit-btn').className = e.target.value.trim() ? 'submit-btn ready' : 'submit-btn disabled';
+  }
+});
+
+function checkSubmit() {
+  if (submitted) return;
+  const ans = document.getElementById('answer').value.trim();
+  if (!ans) return;
+  getFeedback(ans);
+}
+
+async function getFeedback(answer) {
+  submitted = true;
+  document.getElementById('answer').disabled = true;
+  const btn = document.getElementById('submit-btn');
+  btn.className = 'submit-btn disabled';
+  btn.textContent = 'Checking...';
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 900,
+        messages: [{ role: "user", content: `You are an encouraging English coach for David, a 19-year-old self-taught Kenyan building AI trading bots. Be warm and practical.\n\nMode: ${selectedMode}\nSituation: ${currentLesson.situation}\nTask: ${currentLesson.task}\nHis answer: ${answer}\n\nFeedback format:\n\nSCORE: [X/100]\n\n✅ WHAT'S STRONG\n[1-2 specific things done well]\n\n🔧 MAKE IT BETTER\n[2-3 corrections. Wrong → Right format]\n\n💬 PROFESSIONAL VERSION\n[Rewrite his answer naturally and professionally]\n\n📌 POWER PHRASE OF THE DAY\n[One phrase he can use in real daily or professional life with example]\n\nBe honest but encouraging. Keep it concise.` }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content[0].text;
+    document.getElementById('feedback-text').textContent = text;
+    document.getElementById('feedback-card').style.display = 'block';
+
+    const m = text.match(/SCORE:\s*(\d+)/i);
+    if (m) {
+      const s = parseInt(m[1]);
+      scores.push(s);
+      if (s >= 65) streak++;
+      totalDone++;
+      document.getElementById('streak').textContent = streak;
+      document.getElementById('avg-score').textContent = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) + '%';
+      document.getElementById('total-done').textContent = totalDone;
+    }
+  } catch(e) {
+    document.getElementById('feedback-text').textContent = "No internet connection right now. Study the example answer above and compare it with what you wrote. That's still great practice! 💪\n\nConnect to internet for AI feedback.";
+    document.getElementById('feedback-card').style.display = 'block';
+  }
+
+  btn.className = 'submit-btn next';
+  btn.textContent = '→ NEXT LESSON';
+  btn.onclick = loadLesson;
+}
+
+function showTab(tab) {
+  ['home','tips','practice'].forEach(t => {
+    document.getElementById(t+'-tab').style.display = t === tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.className = 'tab' + (['home','tips','practice'][i] === tab ? ' active' : '');
+  });
+}
+
+// Load first lesson on start
+loadLesson();
+</script>
+</body>
+</html>
